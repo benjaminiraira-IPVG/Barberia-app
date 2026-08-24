@@ -3,321 +3,905 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Barbería - Agendamiento y Panel Admin</title>
+    <title>Excelencia Barbershop - Agenda tu Cita</title>
+    <!-- Fuente Google Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #121212;
-            --card-bg: #1e1e1e;
-            --accent-color: #d4af37;
-            --text-color: #ffffff;
-            --input-bg: #2a2a2a;
-            --danger-color: #e74c3c;
+            --bg-body: #0a0a0f;
+            --bg-card: #14141f;
+            --bg-card-hover: #1c1c2b;
+            --border-color: #262638;
+            --gold: #d4af37;
+            --gold-glow: rgba(212, 175, 55, 0.25);
+            --gold-hover: #f1c40f;
+            --text-main: #f3f3f7;
+            --text-muted: #8e8e9f;
+            --success: #2ec4b6;
+            --danger: #e74c3c;
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            margin: 0;
-            padding: 20px;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
         }
 
-        .container {
-            background-color: var(--card-bg);
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        /* Header / Navbar */
+        header {
+            background: rgba(20, 20, 31, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--gold), #8a6d1d);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 20px;
+            color: #000;
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+
+        .brand-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-text p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .btn-admin {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-admin:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        /* Layout Principal */
+        .main-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 30px;
             width: 100%;
-            max-width: 500px;
-            border: 1px solid #333;
+            flex: 1;
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Wizard Steps Indicator */
+        .steps-bar {
+            display: flex;
+            justify-content: space-between;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 12px 20px;
+            margin-bottom: 24px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .step-number {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .step-item.active {
+            color: var(--gold);
+        }
+
+        .step-item.active .step-number {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        /* Tarjetas y Contenedores */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 24px;
             margin-bottom: 20px;
         }
 
-        .admin-container {
-            max-width: 800px;
-            display: none; /* Oculto por defecto */
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        h2, h3 {
+        /* Filtros de Categoría */
+        .category-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab-btn {
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            border-color: var(--gold);
+            color: var(--text-main);
+            background: var(--bg-card-hover);
+        }
+
+        /* Lista de Servicios */
+        .services-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .service-card {
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .service-card:hover {
+            border-color: rgba(212, 175, 55, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .service-card.selected {
+            border-color: var(--gold);
+            background: var(--bg-card-hover);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+        }
+
+        .service-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .service-meta {
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            gap: 12px;
+        }
+
+        .service-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        /* Barberos Grid */
+        .barbers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .barber-card {
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
             text-align: center;
-            color: var(--accent-color);
-            margin-top: 0;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s;
         }
 
-        .form-group {
-            margin-bottom: 15px;
+        .barber-card:hover {
+            border-color: rgba(212, 175, 55, 0.4);
+        }
+
+        .barber-card.selected {
+            border-color: var(--gold);
+            background: var(--bg-card-hover);
+        }
+
+        .barber-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #2a2a3d;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            border: 2px solid var(--border-color);
+        }
+
+        .barber-card.selected .barber-avatar {
+            border-color: var(--gold);
+        }
+
+        .barber-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .barber-role {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Picker de Fechas y Horarios */
+        .date-picker-group {
+            margin-bottom: 20px;
         }
 
         label {
             display: block;
-            margin-bottom: 5px;
-            font-size: 14px;
-            color: #ddd;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
         }
 
-        input, select {
+        input[type="date"], input[type="text"], input[type="tel"], input[type="email"], textarea {
             width: 100%;
-            padding: 10px;
-            background-color: var(--input-bg);
-            border: 1px solid #444;
-            border-radius: 6px;
-            color: #fff;
-            font-size: 14px;
-            box-sizing: border-box;
-            outline: none;
-        }
-
-        input:focus, select:focus {
-            border-color: var(--accent-color);
-        }
-
-        .btn {
-            width: 100%;
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
             padding: 12px;
-            background-color: var(--accent-color);
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--gold);
+        }
+
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+            gap: 10px;
+        }
+
+        .slot-btn {
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .slot-btn:hover {
+            border-color: var(--gold);
+        }
+
+        .slot-btn.selected {
+            background: var(--gold);
+            color: #000;
+            border-color: var(--gold);
+            font-weight: 700;
+        }
+
+        /* Sidebar Ticket de Resumen */
+        .summary-card {
+            position: sticky;
+            top: 90px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .summary-header {
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+
+        .summary-row .label {
+            color: var(--text-muted);
+        }
+
+        .summary-row .value {
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .summary-total {
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-total .price {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--gold);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold), #b89228);
             color: #000;
             border: none;
-            border-radius: 6px;
+            padding: 14px;
+            border-radius: 10px;
             font-size: 15px;
-            font-weight: bold;
+            font-weight: 700;
             cursor: pointer;
-            transition: 0.2s;
-            margin-top: 10px;
+            width: 100%;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px var(--gold-glow);
         }
 
-        .btn:hover { background-color: #b8962d; }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, var(--gold-hover), var(--gold));
+        }
 
-        .btn-admin-toggle {
+        .btn-secondary {
             background: transparent;
-            border: 1px dashed var(--accent-color);
-            color: var(--accent-color);
-            width: auto;
-            padding: 8px 15px;
-            font-size: 12px;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
         }
 
-        /* Tabla de Citas Admin */
-        table {
+        .btn-secondary:hover {
+            color: var(--text-main);
+            border-color: var(--text-muted);
+        }
+
+        /* Panel Admin */
+        #adminPanel {
+            display: none;
+            grid-column: 1 / -1;
+        }
+
+        .admin-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 15px;
+            margin-top: 16px;
+        }
+
+        .admin-table th, .admin-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
             font-size: 14px;
         }
 
-        th, td {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid #333;
+        .admin-table th {
+            color: var(--gold);
+            background: var(--bg-body);
         }
 
-        th {
-            background-color: #2a2a2a;
-            color: var(--accent-color);
-        }
-
-        .btn-delete {
-            background-color: var(--danger-color);
-            color: white;
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
             border: none;
-            padding: 5px 10px;
-            border-radius: 4px;
+            padding: 6px 12px;
+            border-radius: 6px;
             cursor: pointer;
             font-size: 12px;
         }
 
-        .filter-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        .empty-msg {
-            text-align: center;
-            color: #888;
-            padding: 20px;
-        }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
-    <!-- CLIENT VIEW: Formulario de Reserva -->
-    <div class="container" id="clientView">
-        <h2>💈 Barbería Elite</h2>
-        <p style="text-align:center; color:#aaa; font-size:13px;">Reserva tu hora fácilmente</p>
-
-        <form id="bookingForm">
-            <div class="form-group">
-                <label for="name">Nombre Completo:</label>
-                <input type="text" id="name" placeholder="Ej. Carlos Mendoza" required>
+    <!-- Header Navbar -->
+    <header>
+        <div class="brand">
+            <div class="brand-icon">E</div>
+            <div class="brand-text">
+                <h1>EXCELENCIA BARBERSHOP</h1>
+                <p>Sucursal Central • Santiago</p>
             </div>
+        </div>
+        <button class="btn-admin" onclick="toggleAdmin()">🔒 Panel Admin</button>
+    </header>
 
-            <div class="form-group">
-                <label for="phone">Teléfono / WhatsApp:</label>
-                <input type="tel" id="phone" placeholder="Ej. +56912345678" required>
-            </div>
-
-            <div class="form-group">
-                <label for="service">Servicio:</label>
-                <select id="service" required>
-                    <option value="" disabled selected>Seleccionar servicio</option>
-                    <option value="Corte de Cabello">Corte de Cabello ($15)</option>
-                    <option value="Perfilado de Barba">Perfilado de Barba ($10)</option>
-                    <option value="Combo Corte + Barba">Combo Corte + Barba ($22)</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="barber">Barbero:</label>
-                <select id="barber" required>
-                    <option value="Carlos">Carlos</option>
-                    <option value="Mateo">Mateo</option>
-                    <option value="Javier">Javier</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="date">Fecha:</label>
-                <input type="date" id="date" required>
-            </div>
-
-            <div class="form-group">
-                <label for="time">Hora:</label>
-                <input type="time" id="time" required>
-            </div>
-
-            <button type="submit" class="btn">Confirmar Cita</button>
-        </form>
-    </div>
-
-    <!-- ADMIN VIEW: Panel de Control -->
-    <div class="container admin-container" id="adminView">
-        <h3>🔒 Panel de Administración</h3>
+    <!-- Layout Principal -->
+    <div class="main-container">
         
-        <div class="filter-group">
-            <input type="date" id="filterDate" onchange="renderCitas()">
-            <button class="btn" style="margin:0; width:auto;" onclick="limpiarFiltro()">Ver Todas</button>
+        <!-- SECCIÓN DE RESERVA (WIZARD) -->
+        <div id="bookingWizard">
+            
+            <!-- Indicador de Pasos -->
+            <div class="steps-bar">
+                <div class="step-item active" id="stepIndicator1">
+                    <div class="step-number">1</div>
+                    <span>Servicio</span>
+                </div>
+                <div class="step-item" id="stepIndicator2">
+                    <div class="step-number">2</div>
+                    <span>Barbero</span>
+                </div>
+                <div class="step-item" id="stepIndicator3">
+                    <div class="step-number">3</div>
+                    <span>Fecha & Hora</span>
+                </div>
+                <div class="step-item" id="stepIndicator4">
+                    <div class="step-number">4</div>
+                    <span>Confirmación</span>
+                </div>
+            </div>
+
+            <!-- PASO 1: SERVICIOS -->
+            <div class="card" id="step1">
+                <div class="card-title">💈 1. Selecciona un Servicio</div>
+                
+                <div class="category-tabs">
+                    <button class="tab-btn active" onclick="filterServices('all')">Todos</button>
+                    <button class="tab-btn" onclick="filterServices('corte')">Cortes</button>
+                    <button class="tab-btn" onclick="filterServices('barba')">Barba</button>
+                    <button class="tab-btn" onclick="filterServices('combo')">Combos VIP</button>
+                </div>
+
+                <div class="services-grid" id="servicesList">
+                    <!-- Se llena con JS -->
+                </div>
+            </div>
+
+            <!-- PASO 2: BARBERO -->
+            <div class="card hidden" id="step2">
+                <div class="card-title">✂️ 2. Elige a tu Profesional</div>
+                <div class="barbers-grid" id="barbersList">
+                    <!-- Se llena con JS -->
+                </div>
+            </div>
+
+            <!-- PASO 3: FECHA Y HORA -->
+            <div class="card hidden" id="step3">
+                <div class="card-title">📅 3. Fecha y Hora Disponible</div>
+                
+                <div class="date-picker-group">
+                    <label for="bookingDate">Selecciona el día:</label>
+                    <input type="date" id="bookingDate" onchange="generateTimeSlots()">
+                </div>
+
+                <label>Horarios Disponibles:</label>
+                <div class="slots-grid" id="slotsGrid">
+                    <!-- Se llena con JS -->
+                </div>
+            </div>
+
+            <!-- PASO 4: TUS DATOS -->
+            <div class="card hidden" id="step4">
+                <div class="card-title">👤 4. Completa tus Datos</div>
+                <form id="clientForm" onsubmit="confirmBooking(event)">
+                    <div style="margin-bottom: 12px;">
+                        <label>Nombre Completo *</label>
+                        <input type="text" id="clientName" placeholder="Ej. Juan Pérez" required>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label>Teléfono / WhatsApp *</label>
+                        <input type="tel" id="clientPhone" placeholder="+56 9 1234 5678" required>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label>Correo Electrónico</label>
+                        <input type="email" id="clientEmail" placeholder="juan@ejemplo.com">
+                    </div>
+                    <div>
+                        <label>Notas adicionales (Opcional)</label>
+                        <textarea id="clientNotes" rows="2" placeholder="Indicaciones o preferencias..."></textarea>
+                    </div>
+                </form>
+            </div>
+
         </div>
 
-        <table id="citasTable">
-            <thead>
-                <tr>
-                    <th>Fecha / Hora</th>
-                    <th>Cliente</th>
-                    <th>Teléfono</th>
-                    <th>Servicio</th>
-                    <th>Barbero</th>
-                    <th>Acción</th>
-                </tr>
-            </thead>
-            <tbody id="citasList">
-                <!-- Se llena con JS -->
-            </tbody>
-        </table>
+        <!-- SIDEBAR RESUMEN DE RESERVA -->
+        <div id="summarySidebar">
+            <div class="summary-card">
+                <div class="summary-header">
+                    <h3 style="font-size: 16px; color: var(--gold);">Resumen de tu Cita</h3>
+                </div>
 
-        <button class="btn" style="background-color:#444; color:#fff; margin-top:20px;" onclick="cerrarAdmin()">Cerrar Sesión Admin</button>
+                <div class="summary-row">
+                    <span class="label">Servicio:</span>
+                    <span class="value" id="sumService">No seleccionado</span>
+                </div>
+
+                <div class="summary-row">
+                    <span class="label">Duración:</span>
+                    <span class="value" id="sumDuration">-</span>
+                </div>
+
+                <div class="summary-row">
+                    <span class="label">Profesional:</span>
+                    <span class="value" id="sumBarber">No seleccionado</span>
+                </div>
+
+                <div class="summary-row">
+                    <span class="label">Fecha y Hora:</span>
+                    <span class="value" id="sumDateTime">Por definir</span>
+                </div>
+
+                <div class="summary-total">
+                    <span>Total a Pagar</span>
+                    <span class="price" id="sumPrice">$0 CLP</span>
+                </div>
+
+                <button class="btn-primary" id="btnNext" onclick="nextStep()">Continuar</button>
+                <button class="btn-secondary hidden" id="btnBack" onclick="prevStep()">Volver Atrás</button>
+            </div>
+        </div>
+
+        <!-- PANEL DE ADMINISTRACIÓN (OCULTO INICIALMENTE) -->
+        <div id="adminPanel">
+            <div class="card">
+                <div class="card-title" style="justify-content: space-between;">
+                    <span>🔒 Agenda de Citas Registradas</span>
+                    <button class="btn-secondary" style="width: auto; margin:0;" onclick="toggleAdmin()">Salir del Panel</button>
+                </div>
+                
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha/Hora</th>
+                            <th>Cliente</th>
+                            <th>Contacto</th>
+                            <th>Servicio</th>
+                            <th>Barbero</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody">
+                        <!-- Citas en JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
 
-    <!-- Botón para alternar a modo admin -->
-    <button class="btn btn-admin-toggle" onclick="loginAdmin()">🔒 Acceso Administrador</button>
-
     <script>
-        const PIN_ADMIN = "1234"; // Clave de acceso de administrador
+        // DATOS DE EJEMPLO
+        const services = [
+            { id: 1, name: "Corte de Pelo Excelencia", category: "corte", duration: "45 min", price: 18000, desc: "Asesoría de imagen, lavado, corte y peinado con cera mate." },
+            { id: 2, name: "Perfilado & Barboterapia", category: "barba", duration: "30 min", price: 12000, desc: "Toalla caliente, aceites hidratantes y perfilado con navaja." },
+            { id: 3, name: "Combo VIP Corte + Barba", category: "combo", duration: "60 min", price: 26000, desc: "Servicio completo de corte, perfilado de barba y limpieza facial express." },
+            { id: 4, name: "Corte Niño (hasta 10 años)", category: "corte", duration: "30 min", price: 14000, desc: "Corte adaptado con máxima paciencia y acabado profesional." }
+        ];
 
-        // Establecer fecha mínima como la fecha actual
-        document.getElementById('date').min = new Date().toISOString().split('T')[0];
+        const barbers = [
+            { id: 0, name: "Cualquier Profesional", role: "Mayor disponibilidad", avatar: "💈" },
+            { id: 1, name: "Mateo Silva", role: "Especialista en Fade", avatar: "👨🏻‍🦱" },
+            { id: 2, name: "Carlos Mendoza", role: "Master Barbero", avatar: "🧔🏻" },
+            { id: 3, name: "Javier Ríos", role: "Estilista Tradicional", avatar: "👨🏼‍🦰" }
+        ];
 
-        // Guardar Cita
-        document.getElementById('bookingForm').addEventListener('submit', function(e) {
-            e.preventDefault();
+        // ESTADO DE LA RESERVA
+        let currentStep = 1;
+        let selectedService = null;
+        let selectedBarber = barbers[0];
+        let selectedDate = new Date().toISOString().split('T')[0];
+        let selectedTime = null;
 
-            const nuevaCita = {
-                id: Date.now(),
-                name: document.getElementById('name').value,
-                phone: document.getElementById('phone').value,
-                service: document.getElementById('service').value,
-                barber: document.getElementById('barber').value,
-                date: document.getElementById('date').value,
-                time: document.getElementById('time').value
-            };
-
-            const citas = JSON.parse(localStorage.getItem('barberia_citas')) || [];
-            citas.push(nuevaCita);
-            localStorage.setItem('barberia_citas', JSON.stringify(citas));
-
-            alert('¡Cita agendada con éxito!');
-            this.reset();
+        // INICIALIZACIÓN
+        document.addEventListener('DOMContentLoaded', () => {
+            renderServices('all');
+            renderBarbers();
+            document.getElementById('bookingDate').value = selectedDate;
+            document.getElementById('bookingDate').min = selectedDate;
+            generateTimeSlots();
         });
 
-        // Login de Administrador
-        function loginAdmin() {
-            const password = prompt("Ingrese la clave de administrador:");
-            if (password === PIN_ADMIN) {
-                document.getElementById('clientView').style.display = 'none';
-                document.getElementById('adminView').style.display = 'block';
-                renderCitas();
-            } else if (password !== null) {
-                alert("Clave incorrecta.");
-            }
-        }
-
-        function cerrarAdmin() {
-            document.getElementById('adminView').style.display = 'none';
-            document.getElementById('clientView').style.display = 'block';
-        }
-
-        // Renderizar Citas en el Panel
-        function renderCitas() {
-            const citasList = document.getElementById('citasList');
-            const filterDate = document.getElementById('filterDate').value;
-            let citas = JSON.parse(localStorage.getItem('barberia_citas')) || [];
-
-            // Filtrar por fecha si hay una seleccionada
-            if (filterDate) {
-                citas = citas.filter(c => c.date === filterDate);
-            }
-
-            // Ordenar por fecha y hora
-            citas.sort((a, b) => new Date(`${a.date}T${a.time}`) - new Date(`${b.date}T${b.time}`));
-
-            citasList.innerHTML = '';
-
-            if (citas.length === 0) {
-                citasList.innerHTML = '<tr><td colspan="6" class="empty-msg">No hay citas agendadas.</td></tr>';
-                return;
-            }
-
-            citas.forEach(cita => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td><strong>${cita.date}</strong><br>${cita.time} hs</td>
-                    <td>${cita.name}</td>
-                    <td><a href="https://wa.me/${cita.phone}" target="_blank" style="color:var(--accent-color);">${cita.phone}</a></td>
-                    <td>${cita.service}</td>
-                    <td>${cita.barber}</td>
-                    <td><button class="btn-delete" onclick="eliminarCita(${cita.id})">Cancelar</button></td>
+        // RENDERIZAR SERVICIOS
+        function renderServices(cat) {
+            const container = document.getElementById('servicesList');
+            container.innerHTML = '';
+            
+            const filtered = cat === 'all' ? services : services.filter(s => s.category === cat);
+            
+            filtered.forEach(s => {
+                const card = document.createElement('div');
+                card.className = `service-card ${selectedService && selectedService.id === s.id ? 'selected' : ''}`;
+                card.onclick = () => selectService(s);
+                card.innerHTML = `
+                    <div class="service-info">
+                        <h4>${s.name}</h4>
+                        <div class="service-meta">
+                            <span>⏱️ ${s.duration}</span>
+                            <span>• ${s.desc}</span>
+                        </div>
+                    </div>
+                    <div class="service-price">$${s.price.toLocaleString('es-CL')}</div>
                 `;
-                citasList.appendChild(tr);
+                container.appendChild(card);
             });
         }
 
-        function eliminarCita(id) {
-            if (confirm('¿Seguro que deseas cancelar esta cita?')) {
-                let citas = JSON.parse(localStorage.getItem('barberia_citas')) || [];
-                citas = citas.filter(c => c.id !== id);
-                localStorage.setItem('barberia_citas', JSON.stringify(citas));
-                renderCitas();
+        function filterServices(category) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderServices(category);
+        }
+
+        function selectService(service) {
+            selectedService = service;
+            renderServices('all');
+            updateSummary();
+        }
+
+        // RENDERIZAR BARBEROS
+        function renderBarbers() {
+            const container = document.getElementById('barbersList');
+            container.innerHTML = '';
+
+            barbers.forEach(b => {
+                const card = document.createElement('div');
+                card.className = `barber-card ${selectedBarber.id === b.id ? 'selected' : ''}`;
+                card.onclick = () => selectBarber(b);
+                card.innerHTML = `
+                    <div class="barber-avatar">${b.avatar}</div>
+                    <div class="barber-name">${b.name}</div>
+                    <div class="barber-role">${b.role}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectBarber(barber) {
+            selectedBarber = barber;
+            renderBarbers();
+            updateSummary();
+        }
+
+        // GENERAR HORARIOS
+        function generateTimeSlots() {
+            const container = document.getElementById('slotsGrid');
+            container.innerHTML = '';
+            selectedDate = document.getElementById('bookingDate').value;
+
+            const times = ["10:00", "11:00", "12:00", "13:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
+            
+            times.forEach(t => {
+                const btn = document.createElement('button');
+                btn.className = `slot-btn ${selectedTime === t ? 'selected' : ''}`;
+                btn.innerText = t;
+                btn.onclick = () => {
+                    selectedTime = t;
+                    generateTimeSlots();
+                    updateSummary();
+                };
+                container.appendChild(btn);
+            });
+            updateSummary();
+        }
+
+        // ACTUALIZAR SIDEBAR DE RESUMEN
+        function updateSummary() {
+            document.getElementById('sumService').innerText = selectedService ? selectedService.name : 'No seleccionado';
+            document.getElementById('sumDuration').innerText = selectedService ? selectedService.duration : '-';
+            document.getElementById('sumPrice').innerText = selectedService ? `$${selectedService.price.toLocaleString('es-CL')}` : '$0 CLP';
+            document.getElementById('sumBarber').innerText = selectedBarber ? selectedBarber.name : 'No seleccionado';
+            document.getElementById('sumDateTime').innerText = (selectedDate && selectedTime) ? `${selectedDate} a las ${selectedTime} hrs` : 'Por definir';
+        }
+
+        // CONTROL DEL WIZARD (PASO A PASO)
+        function showStep(step) {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`step${i}`).classList.add('hidden');
+                document.getElementById(`stepIndicator${i}`).classList.remove('active');
+            }
+            document.getElementById(`step${step}`).classList.remove('hidden');
+            document.getElementById(`stepIndicator${step}`).classList.add('active');
+
+            document.getElementById('btnBack').classList.toggle('hidden', step === 1);
+            document.getElementById('btnNext').innerText = step === 4 ? 'Confirmar Reserva por WhatsApp 💬' : 'Continuar';
+        }
+
+        function nextStep() {
+            if (currentStep === 1 && !selectedService) {
+                alert('Por favor selecciona un servicio.');
+                return;
+            }
+            if (currentStep === 3 && !selectedTime) {
+                alert('Por favor selecciona la hora de tu cita.');
+                return;
+            }
+            if (currentStep === 4) {
+                document.getElementById('clientForm').requestSubmit();
+                return;
+            }
+
+            currentStep++;
+            showStep(currentStep);
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
             }
         }
 
-        function limpiarFiltro() {
-            document.getElementById('filterDate').value = '';
-            renderCitas();
+        // CONFIRMAR RESERVA
+        function confirmBooking(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('clientName').value;
+            const phone = document.getElementById('clientPhone').value;
+
+            const newBooking = {
+                id: Date.now(),
+                service: selectedService.name,
+                price: selectedService.price,
+                barber: selectedBarber.name,
+                date: selectedDate,
+                time: selectedTime,
+                clientName: name,
+                clientPhone: phone
+            };
+
+            // Guardar en LocalStorage
+            const bookings = JSON.parse(localStorage.getItem('eb_bookings')) || [];
+            bookings.push(newBooking);
+            localStorage.setItem('eb_bookings', JSON.stringify(bookings));
+
+            // Enviar WhatsApp
+            const msg = `Hola Excelencia Barbershop! Quiero confirmar mi cita:%0A%0A- *Cliente:* ${name}%0A- *Servicio:* ${selectedService.name}%0A- *Barbero:* ${selectedBarber.name}%0A- *Fecha:* ${selectedDate}%0A- *Hora:* ${selectedTime} hrs`;
+            window.open(`https://wa.me/56912345678?text=${msg}`, '_blank');
+
+            alert('¡Tu reserva ha sido registrada con éxito!');
+            location.reload();
+        }
+
+        // MODO ADMINISTRADOR
+        function toggleAdmin() {
+            const wizard = document.getElementById('bookingWizard');
+            const sidebar = document.getElementById('summarySidebar');
+            const admin = document.getElementById('adminPanel');
+
+            if (admin.style.display === 'block') {
+                admin.style.display = 'none';
+                wizard.style.display = 'block';
+                sidebar.style.display = 'block';
+            } else {
+                const pass = prompt('Ingresa la clave de administrador (1234):');
+                if (pass === '1234') {
+                    wizard.style.display = 'none';
+                    sidebar.style.display = 'none';
+                    admin.style.display = 'block';
+                    renderAdminTable();
+                } else if (pass !== null) {
+                    alert('Clave incorrecta.');
+                }
+            }
+        }
+
+        function renderAdminTable() {
+            const body = document.getElementById('adminTableBody');
+            body.innerHTML = '';
+            const bookings = JSON.parse(localStorage.getItem('eb_bookings')) || [];
+
+            if (bookings.length === 0) {
+                body.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No hay citas registradas.</td></tr>';
+                return;
+            }
+
+            bookings.forEach(b => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${b.date}</strong><br>${b.time} hrs</td>
+                    <td>${b.clientName}</td>
+                    <td>${b.clientPhone}</td>
+                    <td>${b.service} ($${b.price.toLocaleString('es-CL')})</td>
+                    <td>${b.barber}</td>
+                    <td><button class="btn-danger" onclick="deleteBooking(${b.id})">Cancelar</button></td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        function deleteBooking(id) {
+            if (confirm('¿Eliminar esta cita de la agenda?')) {
+                let bookings = JSON.parse(localStorage.getItem('eb_bookings')) || [];
+                bookings = bookings.filter(b => b.id !== id);
+                localStorage.setItem('eb_bookings', JSON.stringify(bookings));
+                renderAdminTable();
+            }
         }
     </script>
 </body>
