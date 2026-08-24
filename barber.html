@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barbería - Agendamiento y Panel Admin</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --accent-color: #d4af37;
+            --text-color: #ffffff;
+            --input-bg: #2a2a2a;
+            --danger-color: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid #333;
+            margin-bottom: 20px;
+        }
+
+        .admin-container {
+            max-width: 800px;
+            display: none; /* Oculto por defecto */
+        }
+
+        h2, h3 {
+            text-align: center;
+            color: var(--accent-color);
+            margin-top: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #ddd;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--input-bg);
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent-color);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent-color);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover { background-color: #b8962d; }
+
+        .btn-admin-toggle {
+            background: transparent;
+            border: 1px dashed var(--accent-color);
+            color: var(--accent-color);
+            width: auto;
+            padding: 8px 15px;
+            font-size: 12px;
+        }
+
+        /* Tabla de Citas Admin */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+
+        th {
+            background-color: #2a2a2a;
+            color: var(--accent-color);
+        }
+
+        .btn-delete {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CLIENT VIEW: Formulario de Reserva -->
+    <div class="container" id="clientView">
+        <h2>💈 Barbería Elite</h2>
+        <p style="text-align:center; color:#aaa; font-size:13px;">Reserva tu hora fácilmente</p>
+
+        <form id="bookingForm">
+            <div class="form-group">
+                <label for="name">Nombre Completo:</label>
+                <input type="text" id="name" placeholder="Ej. Carlos Mendoza" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Teléfono / WhatsApp:</label>
+                <input type="tel" id="phone" placeholder="Ej. +56912345678" required>
+            </div>
+
+            <div class="form-group">
+                <label for="service">Servicio:</label>
+                <select id="service" required>
+                    <option value="" disabled selected>Seleccionar servicio</option>
+                    <option value="Corte de Cabello">Corte de Cabello ($15)</option>
+                    <option value="Perfilado de Barba">Perfilado de Barba ($10)</option>
+                    <option value="Combo Corte + Barba">Combo Corte + Barba ($22)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="barber">Barbero:</label>
+                <select id="barber" required>
+                    <option value="Carlos">Carlos</option>
+                    <option value="Mateo">Mateo</option>
+                    <option value="Javier">Javier</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="date">Fecha:</label>
+                <input type="date" id="date" required>
+            </div>
+
+            <div class="form-group">
+                <label for="time">Hora:</label>
+                <input type="time" id="time" required>
+            </div>
+
+            <button type="submit" class="btn">Confirmar Cita</button>
+        </form>
+    </div>
+
+    <!-- ADMIN VIEW: Panel de Control -->
+    <div class="container admin-container" id="adminView">
+        <h3>🔒 Panel de Administración</h3>
+        
+        <div class="filter-group">
+            <input type="date" id="filterDate" onchange="renderCitas()">
+            <button class="btn" style="margin:0; width:auto;" onclick="limpiarFiltro()">Ver Todas</button>
+        </div>
+
+        <table id="citasTable">
+            <thead>
+                <tr>
+                    <th>Fecha / Hora</th>
+                    <th>Cliente</th>
+                    <th>Teléfono</th>
+                    <th>Servicio</th>
+                    <th>Barbero</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody id="citasList">
+                <!-- Se llena con JS -->
+            </tbody>
+        </table>
+
+        <button class="btn" style="background-color:#444; color:#fff; margin-top:20px;" onclick="cerrarAdmin()">Cerrar Sesión Admin</button>
+    </div>
+
+    <!-- Botón para alternar a modo admin -->
+    <button class="btn btn-admin-toggle" onclick="loginAdmin()">🔒 Acceso Administrador</button>
+
+    <script>
+        const PIN_ADMIN = "1234"; // Clave de acceso de administrador
+
+        // Establecer fecha mínima como la fecha actual
+        document.getElementById('date').min = new Date().toISOString().split('T')[0];
+
+        // Guardar Cita
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const nuevaCita = {
+                id: Date.now(),
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                service: document.getElementById('service').value,
+                barber: document.getElementById('barber').value,
+                date: document.getElementById('date').value,
+                time: document.getElementById('time').value
+            };
+
+            const citas = JSON.parse(localStorage.getItem('barberia_citas')) || [];
+            citas.push(nuevaCita);
+            localStorage.setItem('barberia_citas', JSON.stringify(citas));
+
+            alert('¡Cita agendada con éxito!');
+            this.reset();
+        });
+
+        // Login de Administrador
+        function loginAdmin() {
+            const password = prompt("Ingrese la clave de administrador:");
+            if (password === PIN_ADMIN) {
+                document.getElementById('clientView').style.display = 'none';
+                document.getElementById('adminView').style.display = 'block';
+                renderCitas();
+            } else if (password !== null) {
+                alert("Clave incorrecta.");
+            }
+        }
+
+        function cerrarAdmin() {
+            document.getElementById('adminView').style.display = 'none';
+            document.getElementById('clientView').style.display = 'block';
+        }
+
+        // Renderizar Citas en el Panel
+        function renderCitas() {
+            const citasList = document.getElementById('citasList');
+            const filterDate = document.getElementById('filterDate').value;
+            let citas = JSON.parse(localStorage.getItem('barberia_citas')) || [];
+
+            // Filtrar por fecha si hay una seleccionada
+            if (filterDate) {
+                citas = citas.filter(c => c.date === filterDate);
+            }
+
+            // Ordenar por fecha y hora
+            citas.sort((a, b) => new Date(`${a.date}T${a.time}`) - new Date(`${b.date}T${b.time}`));
+
+            citasList.innerHTML = '';
+
+            if (citas.length === 0) {
+                citasList.innerHTML = '<tr><td colspan="6" class="empty-msg">No hay citas agendadas.</td></tr>';
+                return;
+            }
+
+            citas.forEach(cita => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${cita.date}</strong><br>${cita.time} hs</td>
+                    <td>${cita.name}</td>
+                    <td><a href="https://wa.me/${cita.phone}" target="_blank" style="color:var(--accent-color);">${cita.phone}</a></td>
+                    <td>${cita.service}</td>
+                    <td>${cita.barber}</td>
+                    <td><button class="btn-delete" onclick="eliminarCita(${cita.id})">Cancelar</button></td>
+                `;
+                citasList.appendChild(tr);
+            });
+        }
+
+        function eliminarCita(id) {
+            if (confirm('¿Seguro que deseas cancelar esta cita?')) {
+                let citas = JSON.parse(localStorage.getItem('barberia_citas')) || [];
+                citas = citas.filter(c => c.id !== id);
+                localStorage.setItem('barberia_citas', JSON.stringify(citas));
+                renderCitas();
+            }
+        }
+
+        function limpiarFiltro() {
+            document.getElementById('filterDate').value = '';
+            renderCitas();
+        }
+    </script>
+</body>
+</html>
